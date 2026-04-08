@@ -1,0 +1,89 @@
+
+services:
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    env_file:
+      - ./backend/.env  # 🔑 AWS + DB here!
+    environment:
+      - PYTHONPATH=/app
+    volumes:
+      - ./backend:/app
+      - ./backend/user_data:/app/user_data
+      - ./kedro_pipelines:/app/kedro_pipelines   # ADD THIS
+
+  worker:
+    build: ./backend
+    command: celery -A tasks.celery_app worker --loglevel=info --pool=solo
+    depends_on:
+      - redis
+    env_file:
+      - ./backend/.env  # 🔑 AWS + DB here!
+    environment:
+      - PYTHONPATH=/app
+    volumes:
+      - ./backend:/app
+      - ./kedro_pipelines:/app/kedro_pipelines   # ADD THIS
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_USER: mmm_user
+      POSTGRES_PASSWORD: mmm_pass
+      POSTGRES_DB: mmm_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+
+
+
+# services:
+
+#   redis:
+#     image: redis:7
+#     ports:
+#       - "6379:6379"
+
+#   backend:
+#     build: ./backend
+#     ports:
+#       - "8000:8000"
+#     depends_on:
+#       - redis
+#     volumes:
+#       - ./backend/user_data:/app/user_data
+
+#   worker:
+#     build: ./backend
+#     command: celery -A tasks.celery_app worker --loglevel=info
+#     depends_on:
+#       - redis
+
+#   postgres:
+#     image: postgres:15
+#     container_name: postgres
+#     environment:
+#       POSTGRES_USER: mmm_user
+#       POSTGRES_PASSWORD: mmm_pass
+#       POSTGRES_DB: mmm_db
+#     ports:
+#       - "5432:5432"
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data
+  
+# volumes:
+#   postgres_data:
