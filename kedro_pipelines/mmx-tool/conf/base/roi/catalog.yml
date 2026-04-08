@@ -1,7 +1,0 @@
-roi_table:
-  type: kedro_datasets.pandas.CSVDataset
-  filepath: Data/08_reporting/roi_table.csv
-
-marginal_roi:
-  type: kedro_datasets.pandas.CSVDataset
-  filepath: Data/08_reporting/marginal_roi.csv
