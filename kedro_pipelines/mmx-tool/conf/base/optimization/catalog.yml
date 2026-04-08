@@ -1,0 +1,54 @@
+optimized_budget:
+  type: kedro_datasets.pandas.CSVDataset
+  filepath: Data/08_reporting/optimized_budget.csv
+
+budget_comparison:
+  type: kedro_datasets.pandas.CSVDataset
+  filepath: Data/08_reporting/budget_comparison.csv
+
+impact_summary:
+  type: kedro_datasets.pandas.CSVDataset
+  filepath: Data/08_reporting/impact_summary.csv
+
+
+modeling_impact_summary:
+  type: kedro_datasets.pandas.CSVDataset
+  filepath: Data/08_reporting/modeling_impact_summary.csv
+
+modeling_impact_hcp_week:
+  type: kedro_datasets.pandas.CSVDataset
+  filepath: Data/08_reporting/modeling_impact_hcp_week.csv
+
+impact_hcp_week:
+  type: kedro_datasets.pandas.CSVDataset
+  filepath: Data/08_reporting/impact_hcp_week.csv
+
+#lt_coefficients
+lt_coefficients:
+  type: kedro_datasets.pandas.CSVDataset
+  filepath: Data/08_reporting/lt_coefficients.csv
+
+#feature_df
+feature_df:
+  type: kedro_datasets.pandas.CSVDataset
+  filepath: Data/08_reporting/feature_df.csv
+
+#channel_response_meta
+channel_response_meta:
+  type: kedro_datasets.json.JSONDataset
+  filepath: Data/08_reporting/channel_response_meta.json
+
+#corrf_dict
+
+corrf_dict:
+  type: kedro_datasets.json.JSONDataset
+  filepath: Data/08_reporting/corrf_dict.json
+
+#saturation_alpha
+saturation_alpha:
+  type: kedro_datasets.json.JSONDataset
+  filepath: Data/08_reporting/saturation_alpha.json
+
+saturation_method:
+  type: kedro_datasets.json.JSONDataset
+  filepath: Data/08_reporting/saturation_method.json

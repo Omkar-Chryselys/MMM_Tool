@@ -1,0 +1,47 @@
+optimization:
+  optimization_config:
+    # Current trained model is segmented on `segment`; strict optimizer now requires this.
+    segment_variable: segment
+    # Required when multiple by-segment models exist for the same segment variable.
+    segment_level: High
+
+    solver:
+      method: COBYLA
+      maxiter: 2000
+      tol: 0.000001
+      catol: 0.000001
+      rhobeg: 50.0
+      disp: false
+
+    budget:
+      enforce_total: True
+      enforcement_mode: band
+      total_budget_spend: 2396362.7
+
+      tolerance: 0.001
+
+    channel_bounds:
+      # Feasible test bounds around the current allocation for COBYLA.
+      default:
+        min_multiplier: 0.5
+        max_multiplier: 1.5
+
+      overall:
+        # Calls:
+        #   min_budget: 20000
+        #   max_budget: 120000
+        # Email:
+        #   min_budget: 10000
+        #   max_budget: 80000
+        # Virtual_calls:
+        #   min_budget: 10000
+        #   max_budget: 90000
+        # Webinars:
+        #   min_budget: 10000
+        #   max_budget: 80000
+        # Digital_impressions:
+        #   min_budget: 10000
+        #   max_budget: 80000
+
+      # Keep empty for no-segment mode; optimizer will use overall/default bounds.
+      per_segment: {}

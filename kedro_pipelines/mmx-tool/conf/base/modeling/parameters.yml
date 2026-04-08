@@ -1,0 +1,62 @@
+modeling:
+  common:
+    target_col: target
+    id_column: customer_id
+    month_column: month
+    sales_lag_months: 3
+    model_start_date: null
+
+  model_selection:
+    model_type: ols # supported: lme, ols
+    modeling_approach: pooled # supported: pooled, by_segment
+
+  training:
+    model_features:
+      - Calls_sat
+      - Email_sat
+      - Ads_sat
+      - Webinar_sat
+      - Samples_sat
+      - Detail_sat
+      - Event_sat
+      - Digital_sat
+      - Banner_sat
+      - Video_sat
+      - target_lag_1
+      - target_lag_2
+      - target_lag_3
+
+  train_lme_model:
+    fit_method: lbfgs
+    reml: true
+    maxiter: 200
+
+  train_ols_model:
+    covariance_type: nonrobust
+
+  generate_lmm_results:
+    promo_cost_assumptions: ${common.promo_cost_assumptions}
+    # Reach can be set per channel (number) or per channel+segment (mapping).
+    # Example:
+    # Calls:
+    #   A: 90
+    #   B: 80
+    #   default: 100
+    reach_assumptions:
+      Calls: 100.0
+      Email: 100.0
+      Ads: 100.0
+      Webinar: 100.0
+      Samples: 100.0
+      Detail: 100.0
+      Event: 100.0
+      Digital: 100.0
+      Banner: 100.0
+      Video: 100.0
+    # Optional: set null or empty to skip segment-wise outputs
+    segment_column: segment
+
+  response_curve:
+    points: 25
+    max_multiplier: 2.0
+    step: null

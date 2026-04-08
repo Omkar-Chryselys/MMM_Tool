@@ -1,0 +1,3 @@
+roi:
+  channel_columns: ${common.channel_columns}
+  promo_cost_assumptions: ${common.promo_cost_assumptions}

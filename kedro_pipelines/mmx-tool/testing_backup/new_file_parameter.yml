@@ -1,0 +1,48 @@
+description: Parameters generated for Generated_promotional_data_with_noise.xlsx
+ID_column: NPI
+month_column: YM_Date
+territory_column: Territory_ID
+target_col: Sales
+channel_cols:
+- Calls
+- Email_Open
+- Digital_Impr
+- Spend_USD
+- Units
+additional_metrics:
+- TRx
+model_features:
+- Calls_adstock
+- Calls_sat
+- Calls_sat_wc
+- Email_Open_adstock
+- Email_Open_sat
+- Email_Open_sat_wc
+- Digital_Impr_adstock
+- Digital_Impr_sat
+- Digital_Impr_sat_wc
+- Spend_USD_adstock
+- Spend_USD_sat
+- Spend_USD_sat_wc
+- Units_adstock
+- Units_sat
+- Units_sat_wc
+adstock_lambda:
+  Calls: 0.5
+  Email_Open: 0.5
+  Digital_Impr: 0.5
+  Spend_USD: 0.5
+  Units: 0.5
+saturation_alpha:
+  Calls: 0.7
+  Email_Open: 0.7
+  Digital_Impr: 0.7
+  Spend_USD: 0.7
+  Units: 0.7
+promo_cost_assumptions:
+  Calls: 1.0
+  Email_Open: 1.0
+  Digital_Impr: 1.0
+  Spend_USD: 1.0
+  Units: 1.0
+time_split: '2024-02-01'

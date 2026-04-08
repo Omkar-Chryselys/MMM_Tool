@@ -1,0 +1,56 @@
+data_engineering:
+  prepare_model_input_data:
+    column_mapping:
+      customer_id: HCP_ID
+      territory_id: None
+      segment: Segment
+      month: Month
+      target: Sales
+
+
+    #add control variables placeholder
+    Control_Variables:
+
+    non_channel_columns:
+      - customer_id
+      - segment
+      - month
+      - target
+
+    drop_columns:
+      - temp_flag
+
+    filters:
+      target:
+        operator: ">="
+        value: 0
+
+    fillna:
+      segment: Unknown
+      target: 0
+
+    dtypes:
+      target: float
+      month: datetime64[ns]
+
+    derived_columns: {}
+
+
+    # Must-have features required for MMM flow. Pipeline will fail fast if any are missing.
+    must_have_features:
+      - customer_id
+      - month
+      - target
+
+    validation:
+      # for each HCP-month, we should have data
+      # Ensure at least one channel feature is available after mapping/inference.
+      require_channel_columns: true
+
+    sort_by:
+      columns:
+        - customer_id
+        - month
+      ascending: true
+
+    reset_index: true

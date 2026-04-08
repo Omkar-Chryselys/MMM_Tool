@@ -1,0 +1,3 @@
+feature_mmm_data:
+  type: kedro_datasets.pandas.ParquetDataset
+  filepath: Data/03_primary/feature_mmm_data.parquet

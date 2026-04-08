@@ -1,0 +1,117 @@
+# =====================================================
+# PARAMETERS FOR: Generated_promotional_data_with_noise.xlsx
+# =====================================================
+# This parameters file is specifically configured for the 
+# generated promotional dataset with added noise.
+# Update these parameters when using this dataset.
+
+# =====================================================
+# CORE COLUMN MAPPINGS
+# =====================================================
+# Identify key columns in the dataset
+ID_column: 'NPI'                          # Unique identifier for healthcare professionals
+territory_column: 'Territory_ID'          # Territory or region identifier
+month_column: 'YM_Date'                   # Month-year column (format: YYYY-MM)
+target_col: 'Sales'                       # Primary target/KPI for modeling
+
+# =====================================================
+# PROMOTIONAL CHANNEL COLUMNS
+# =====================================================
+# Marketing/promotional channels available in the dataset
+channel_cols:
+  - Calls                                 # Call activity/interactions
+  - Email_Open                            # Email open rates/engagement
+  - Digital_Impr                          # Digital impressions/reach
+  - TRx                                   # Prescription transactions
+  - Spend_USD                             # Marketing spend in USD
+
+# =====================================================
+# ADDITIONAL METRIC COLUMNS
+# =====================================================
+# Other important metrics tracked
+additional_metrics:
+  - Units                                 # Unit sales/volume
+  - TRx                                   # Prescription transactions (if different from channel)
+
+# =====================================================
+# ADSTOCK PARAMETERS
+# =====================================================
+# Adstock decay parameters for each channel
+# Values between 0-1: higher values = longer memory effect
+adstock_lambda:
+  Calls: 0.5                              # Call activity decay
+  Email_Open: 0.5                         # Email engagement decay
+  Digital_Impr: 0.5                       # Digital impression decay
+  TRx: 0.4                                # Transaction decay (faster)
+  Spend_USD: 0.5                          # Spend decay
+
+# =====================================================
+# COST/BUDGET ASSUMPTIONS
+# =====================================================
+# Cost multipliers or budget assumptions for each channel
+promo_cost_assumptions:
+  Calls: 15.0                             # Cost per call (USD)
+  Email_Open: 2.0                         # Cost per email (USD)
+  Digital_Impr: 0.005                     # Cost per impression (USD)
+  TRx: 5.0                                # Cost per transaction (USD)
+  Spend_USD: 1.0                          # Direct spend (already in USD)
+
+# =====================================================
+# SATURATION PARAMETERS
+# =====================================================
+# Saturation effect parameters for diminishing returns
+saturation_alpha:
+  Calls: 0.7                              # Call saturation coefficient
+  Email_Open: 0.7                         # Email saturation coefficient
+  Digital_Impr: 0.7                       # Digital saturation coefficient
+  TRx: 0.6                                # Transaction saturation coefficient
+  Spend_USD: 0.7                          # Spend saturation coefficient
+
+# =====================================================
+# MODEL CONFIGURATION
+# =====================================================
+# Features to include in the marketing mix model
+model_features:
+  - Calls_adstock                         # Adstocked call activity
+  - Email_Open_adstock                    # Adstocked email engagement
+  - Digital_Impr_adstock                  # Adstocked digital impressions
+  - TRx_adstock                           # Adstocked transactions
+  - Spend_USD_adstock                     # Adstocked spending
+
+# Time-based train/test split date
+time_split: '2024-02-01'                  # Adjust based on data availability
+
+# =====================================================
+# DATA VALIDATION RULES
+# =====================================================
+# Rules for data cleaning and validation
+validation_rules:
+  min_sales: 0.0                          # Minimum sales threshold
+  max_sales: 1000.0                       # Maximum sales threshold (outlier detection)
+  missing_value_threshold: 0.5            # Max % missing values allowed per column
+  negative_values_allowed: false          # Allow negative promotional spend
+  
+# =====================================================
+# AGGREGATION PARAMETERS
+# =====================================================
+# How to aggregate data by time period
+aggregation:
+  period: 'monthly'                       # Aggregation period (daily/weekly/monthly)
+  aggregation_method: 'sum'               # Method: sum, mean, etc.
+
+# =====================================================
+# DATA QUALITY FLAGS
+# =====================================================
+# Toggle data quality checks
+data_quality:
+  remove_zero_sales_rows: false           # Remove rows with zero sales
+  handle_missing_values: true             # Fill missing values
+  remove_outliers: false                  # Statistical outlier removal
+  
+# =====================================================
+# OPTIONAL: SCENARIO/TEST PARAMETERS
+# =====================================================
+# Parameters for sensitivity analysis or scenario testing
+scenario_params:
+  elasticity_test: false                  # Enable elasticity testing
+  budget_optimization: false              # Enable budget optimization

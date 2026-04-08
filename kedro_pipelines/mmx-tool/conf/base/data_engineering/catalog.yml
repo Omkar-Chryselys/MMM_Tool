@@ -1,0 +1,7 @@
+raw_sales_data:
+  type: kedro_datasets.pandas.CSVDataset
+  filepath: Data/Raw/mmm_dataset_datetime_improved_1.csv
+
+clean_mmm_data:
+  type: kedro_datasets.pandas.ParquetDataset
+  filepath: Data/02_intermediate/clean_mmm_data.parquet
