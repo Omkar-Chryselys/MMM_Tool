@@ -1,0 +1,50 @@
+[MMMOptimiser] START task_id=Model_1526bf0d_v1_low model_id=Model_1526bf0d
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1_low/
+[MMMOptimiser] STATUS=FAILED error=Optimization constraints are infeasible: total_budget_spend is above the sum of maximum spends.
+[MMMOptimiser] START task_id=Model_1526bf0d_v1_low model_id=Model_1526bf0d
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1_low/
+[MMMOptimiser] STATUS=FAILED error=Optimization constraints are infeasible: total_budget_spend is above the sum of maximum spends.
+[MMMOptimiser] START task_id=Model_1526bf0d_v1_low model_id=Model_1526bf0d
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1_low/
+[MMMOptimiser] STATUS=FAILED error=Optimization constraints are infeasible: total_budget_spend is above the sum of maximum spends.
+[MMMOptimiser] START task_id=Model_1526bf0d_v1_low model_id=Model_1526bf0d
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1_low/
+[MMMOptimiser] STATUS=FAILED error=Optimization constraints are infeasible: total_budget_spend is above the sum of maximum spends.
+[MMMOptimiser] START task_id=Model_1526bf0d_v1_low model_id=Model_1526bf0d
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1_low/
+[MMMOptimiser] STATUS=FAILED error=Optimization constraints are infeasible: total_budget_spend is above the sum of maximum spends.
+[MMMOptimiser] START task_id=Model_1526bf0d_v1_High model_id=Model_1526bf0d
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_1526bf0d/kedro_outputs/Model_1526bf0d_v1_High/
+[MMMOptimiser] STATUS=SUCCESS
+[MMMOptimiser] START task_id=Model_bfa5e5b5_v1_High model_id=Model_bfa5e5b5
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_bfa5e5b5/kedro_outputs/Model_bfa5e5b5_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_bfa5e5b5/kedro_outputs/Model_bfa5e5b5_v1_High/
+[MMMOptimiser] STATUS=FAILED error=Missing optimization_config.segment_variable. Provide the segment variable used to select the single optimization model.
+[MMMOptimiser] START task_id=Model_bfa5e5b5_v1_High model_id=Model_bfa5e5b5
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_bfa5e5b5/kedro_outputs/Model_bfa5e5b5_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_bfa5e5b5/kedro_outputs/Model_bfa5e5b5_v1_High/
+[MMMOptimiser] STATUS=FAILED error=Missing optimization_config.segment_variable. Provide the segment variable used to select the single optimization model.
+[MMMOptimiser] START task_id=Model_bfa5e5b5_v1_High model_id=Model_bfa5e5b5
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_bfa5e5b5/kedro_outputs/Model_bfa5e5b5_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_bfa5e5b5/kedro_outputs/Model_bfa5e5b5_v1_High/
+[MMMOptimiser] STATUS=SUCCESS
+[MMMOptimiser] START task_id=Model_bfa5e5b5_v1_High model_id=Model_bfa5e5b5
+[MMMOptimiser] STATUS=RUNNING
+[MMMOptimiser] input_dir=s3://gpnvs/MMM_App/user_data/Model_bfa5e5b5/kedro_outputs/Model_bfa5e5b5_v1/
+[MMMOptimiser] run_output_dir=s3://gpnvs/MMM_App/user_data/Model_bfa5e5b5/kedro_outputs/Model_bfa5e5b5_v1_High/
+[MMMOptimiser] STATUS=FAILED error=Could not find the project configuration file 'pyproject.toml' in /app/kedro_pipelines/mmx-tool. If you have created your project with Kedro version <0.17.0, make sure to update your project template. See https://github.com/kedro-org/kedro/blob/main/RELEASE.md#migration-guide-from-kedro-016-to-kedro-0170 for how to migrate your Kedro project.

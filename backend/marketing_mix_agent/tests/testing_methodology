@@ -1,0 +1,33 @@
+1. Dispatch accuracy (most important)
+
+This tests whether Phase 1 routes correctly — the right function(s) for the right question.
+
+Build a golden dataset of (question → expected_calls) pairs:
+
+Then run each question through bedrock_complete() + parse_dispatch() (just Phase 1, skipping execution) and measure exact-match accuracy. This is fast, cheap, and catches regressions after prompt changes in prompts.py.
+
+2. Custom code gen reliability
+
+Your logger.py already writes to code_executions.log with stdout and stderr. Parse those logs to measure:
+
+First-attempt success rate — code ran without error on attempt 1
+Retry rate — how often the self-heal loop triggered (up to ×2)
+Total failure rate — all 3 attempts failed
+You can extract this today from existing logs in logs without any new instrumentation.
+
+3. End-to-end latency
+
+Wrap agent_stream() in a timer in app.py to measure:
+
+Time to first token (streaming start)
+Total stream duration
+Phase 1 duration (dispatch LLM call) separately from Phase 3
+The most useful split is dispatch time vs interpretation time, since those are separate Bedrock calls.
+
+4. Answer quality (hardest, highest value)
+
+Use a small set of questions with known ground-truth answers from your ModelData.csv. After streaming the full response, run an LLM-as-judge call that scores the answer on:
+
+Factual correctness against the raw data
+Business clarity
+Appropriate use of filters/dimensions

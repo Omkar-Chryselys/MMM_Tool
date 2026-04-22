@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MMMx — System Architecture</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #f6f8fb;
+      --surface: #ffffff;
+      --border:  #d6dce8;
+      --accent:  #2563eb;
+      --text:    #152033;
+      --muted:   #5b667a;
+      --shadow:  0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding: 32px 24px;
+    }
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 40px;
+    }
+    h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin: 44px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 32px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 0;
+    }
+    .legend-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    .legend-item .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .legend-item p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+    .legend-item strong { color: var(--text); }
+
+    /* Phase timeline */
+    .phases { display: flex; gap: 0; margin-top: 0; }
+    .phase {
+      flex: 1;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .phase:first-child { border-radius: 10px 0 0 10px; }
+    .phase:last-child  { border-radius: 0 10px 10px 0; }
+    .phase + .phase { border-left: none; }
+    .phase .phase-num {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .phase h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; }
+    .phase ul { padding-left: 18px; }
+    .phase li { font-size: 0.8rem; color: var(--muted); line-height: 1.7; }
+    .arrow-sep {
+      display: flex;
+      align-items: center;
+      color: #2563eb;
+      font-size: 1.4rem;
+      padding: 0 4px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* dispatch paths */
+    .paths { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .path-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    .path-card .path-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 8px;
+    }
+    .path-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+    .mermaid svg { max-width: 100%; }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 18px 16px;
+      }
+      .diagram-card,
+      .legend-item,
+      .path-card,
+      .phase {
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      h2 {
+        margin-top: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>MMMx — System Architecture</h1>
+  <p class="subtitle">Marketing Mix Modeling Business Translator &nbsp;·&nbsp; FastAPI + AWS Bedrock (Claude 3.5 Sonnet)</p>
+
+  <!-- ── DISPATCH DECISION TREE ───────────────────────────────── -->
+  <h2>Dispatcher Decision Tree</h2>
+  <div class="diagram-card">
+    <div class="mermaid">
+flowchart TD
+    Q["User Question"] --> LLM["Bedrock (non-streaming)\nreturns JSON\n{calls:[{function, args},...]}"]
+    LLM --> PARSE["parse_dispatch()\nextract + deduplicate calls"]
+
+    PARSE --> CHECK{"Any calls match\nFUNCTION_MAP?"}
+
+    CHECK -->|"YES — one or more\npre-built functions"| PARALLEL["asyncio.gather()\nrun all matched functions\nin parallel"]
+    PARALLEL --> INTERP["Phase 3: Stream business answer"]
+
+    CHECK -->|"NO — special route"| SPECIAL{"function name?"}
+
+    SPECIAL -->|"conversational"| CONV["bedrock_stream()\ninterpreter_system()\n→ general MMM answer"]
+    SPECIAL -->|"needs_clarification"| CLAR["Return targeted\nclarification question\n(no LLM call)"]
+    SPECIAL -->|"out_of_context"| OOC["bedrock_stream()\nexplain scope boundary"]
+    SPECIAL -->|"custom_analysis"| METH["methodology_system()\nbedrock_stream()\n→ propose approach\nask user to confirm"]
+    SPECIAL -->|"run_custom_analysis"| CODE["code_gen_system()\nbedrock_complete()\n→ generate Python code\n→ execute in subprocess\n→ self-heal on error (×2)\n→ stream business interp"]
+    SPECIAL -->|"unknown / fallback"| FALL["interpreter_system()\nbedrock_stream()\n→ helpful fallback"]
+
+    style Q fill:#eef4ff,stroke:#2563eb,color:#152033
+    style LLM fill:#e8f0ff,stroke:#2563eb,color:#152033
+    style PARSE fill:#e8f0ff,stroke:#2563eb,color:#152033
+    style PARALLEL fill:#e8f7ee,stroke:#16a34a,color:#152033
+    style INTERP fill:#f3e8ff,stroke:#9333ea,color:#152033
+    style CONV fill:#ebf8ff,stroke:#0284c7,color:#152033
+    style CLAR fill:#fff7e8,stroke:#d97706,color:#152033
+    style OOC fill:#fef2f2,stroke:#dc2626,color:#152033
+    style METH fill:#fefce8,stroke:#ca8a04,color:#152033
+    style CODE fill:#e8f7ee,stroke:#16a34a,color:#152033
+    style FALL fill:#f8fafc,stroke:#94a3b8,color:#475569
+    </div>
+  </div>
+
+  <!-- ── MAIN FLOW DIAGRAM ────────────────────────────────────── -->
+  <h2>End-to-End Request Flow</h2>
+  <div class="diagram-card">
+    <div class="mermaid">
+flowchart TD
+    U(["👤 User Browser\n(static/index.html)"])
+    API["🌐 FastAPI  app.py\nPOST /api/query\nGET  /api/sample-queries\nGET  /health"]
+    AGENT["🤖 Agent  core/agent.py\nagent_stream()"]
+
+    subgraph PHASE1["Phase 1 — Dispatch  (non-streaming)"]
+        DP["core/dispatcher.py\nparse_dispatch()"]
+        LLM1["AWS Bedrock\nClaude 3.5 Sonnet\nbedrock_complete()"]
+        SYS1["dispatch_system()\ncore/prompts.py"]
+    end
+
+    subgraph PHASE2["Phase 2 — Execution  (parallel asyncio.gather)"]
+        FN["analytics/function.py\nsales_analysis · spend_analysis\nroi_analysis · mroi_analysis\nincremental_sales_contribution\ntotal_sales_impact\ninvestment_recommendation\ntop_incremental_drivers · segment_summary"]
+        DF["analytics/data.py\nDataFrame (loaded once at startup)\nknowledge_bases/Data/ModelData.csv"]
+    end
+
+    subgraph PHASE3["Phase 3 — Interpret  (streaming)"]
+        LLM2["AWS Bedrock\nClaude 3.5 Sonnet\nbedrock_stream()"]
+        SYS2["interpreter_system()\ncore/prompts.py\n→ reads instruction.txt"]
+    end
+
+    LOGGER["utils/logger.py\nconversations.log\ncode_executions.log"]
+    CFG["config.py\n.env → AWS_REGION, BEDROCK_MODEL\nDATA_PATH, SCHEMA_CONFIG_PATH"]
+    SCHEMA["schema.py\nauto-generates schema_config.json\nat startup"]
+
+    U -->|"HTTP POST (JSON messages)"| API
+    API -->|"messages list"| AGENT
+    AGENT -->|"dispatch_system + messages"| PHASE1
+    SYS1 --> LLM1
+    LLM1 -->|"JSON {calls:[...]}"| DP
+    DP -->|"validated function calls"| PHASE2
+    FN -->|"filter & aggregate"| DF
+    PHASE2 -->|"formatted results"| PHASE3
+    SYS2 --> LLM2
+    PHASE3 -->|"streamed tokens"| API
+    API -->|"StreamingResponse (text/plain)"| U
+    AGENT -->|"logs after stream ends"| LOGGER
+    CFG -.->|"paths & model id"| AGENT
+    SCHEMA -.->|"column metadata"| CFG
+
+    style PHASE1 fill:#e8f0ff,stroke:#2563eb,color:#152033
+    style PHASE2 fill:#e8f7ee,stroke:#16a34a,color:#152033
+    style PHASE3 fill:#f3e8ff,stroke:#9333ea,color:#152033
+    style U fill:#eef4ff,stroke:#2563eb,color:#152033
+    style API fill:#eef4ff,stroke:#2563eb,color:#152033
+    style AGENT fill:#f5ecff,stroke:#7c3aed,color:#152033
+    style LOGGER fill:#f8fafc,stroke:#94a3b8,color:#475569
+    style CFG fill:#f8fafc,stroke:#94a3b8,color:#475569
+    style SCHEMA fill:#f8fafc,stroke:#94a3b8,color:#475569
+    </div>
+  </div>
+
+  <!-- ── CUSTOM ANALYSIS FLOW ──────────────────────────────────── -->
+  <h2>Custom Analysis — Two-Step Confirmation Loop</h2>
+  <div class="diagram-card">
+    <div class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant API as FastAPI
+    participant A as Agent
+    participant B as AWS Bedrock
+    participant PY as Python Subprocess
+
+    U->>API: "Calculate log-transformed MROI for all channels"
+    API->>A: agent_stream(messages)
+    A->>B: dispatch_system — is this custom?
+    B-->>A: {"calls":[{"function":"custom_analysis","args":{"approach":"..."}}]}
+    A->>B: methodology_system — explain approach (streaming)
+    B-->>API: streamed tokens: "Here is my proposed approach... Shall I proceed?"
+    API-->>U: stream response
+
+    U->>API: "Yes, go ahead"
+    API->>A: agent_stream(messages with approval)
+    A->>B: dispatch_system — run_custom_analysis?
+    B-->>A: {"calls":[{"function":"run_custom_analysis","args":{...}}]}
+    A->>B: code_gen_system — generate Python (non-streaming)
+    B-->>A: ```python ... ```
+    A->>PY: subprocess.run(generated_code, timeout=30s)
+    alt error in stderr
+        PY-->>A: stderr traceback
+        A->>B: fix the code (retry ×2)
+        B-->>A: corrected ```python ... ```
+        A->>PY: re-run corrected code
+    end
+    PY-->>A: stdout result
+    A->>B: interpreter_system — explain output (streaming)
+    B-->>API: streamed business answer tokens
+    API-->>U: stream response
+    </div>
+  </div>
+
+  <!-- ── FILE + MODULE MAP ─────────────────────────────────────── -->
+  <h2>Module & File Map</h2>
+  <div class="diagram-card">
+    <div class="mermaid">
+graph LR
+    subgraph entry["Entry Points"]
+        APP["app.py\nFastAPI server\nuvicorn :8000"]
+        HTML["static/index.html\nChat UI"]
+    end
+
+    subgraph core_pkg["core/"]
+        AGENT2["agent.py\nagent_stream()"]
+        BEDROCK2["bedrock.py\nbedrock_complete()\nbedrock_stream()"]
+        DISPATCH2["dispatcher.py\nFUNCTION_MAP\nparse_dispatch()\ncall_function()"]
+        PROMPTS2["prompts.py\ndispatch_system()\ninterpreter_system()\ncode_gen_system()\nmethodology_system()"]
+    end
+
+    subgraph analytics_pkg["analytics/"]
+        DATA2["data.py\ndf (global DataFrame)\ndim_values()"]
+        FUNC2["function.py\n9 analytics functions"]
+    end
+
+    subgraph utils_pkg["utils/"]
+        HELP2["helpers.py\nextract_code()\nrun_code()\n_ensure_header()"]
+        LOG2["logger.py\nlog_conversation()\nlog_code_execution()\nlog_function_calls()"]
+    end
+
+    subgraph kb["knowledge_bases/"]
+        CSV["Data/ModelData.csv\nMMM dataset"]
+        SCH["Data/schema_config.json\nauto-generated"]
+        INST["prompts/instruction.txt\ninterpreter prompt"]
+    end
+
+    subgraph infra["Infrastructure"]
+        CFG2["config.py\n.env configuration"]
+        SCHEMA2["schema.py\nbuild_schema_config()"]
+        LOGS2["logs/\nconversations.log.*\ncode_executions.log.*"]
+    end
+
+    APP --> AGENT2
+    APP --> LOG2
+    AGENT2 --> BEDROCK2
+    AGENT2 --> DISPATCH2
+    AGENT2 --> PROMPTS2
+    AGENT2 --> HELP2
+    AGENT2 --> LOG2
+    DISPATCH2 --> FUNC2
+    DISPATCH2 --> DATA2
+    DATA2 --> FUNC2
+    DATA2 --> CSV
+    PROMPTS2 --> INST
+    PROMPTS2 --> DATA2
+    HELP2 --> CFG2
+    LOG2 --> LOGS2
+    CFG2 --> CSV
+    SCHEMA2 --> CSV
+    SCHEMA2 --> SCH
+
+    style entry fill:#eef4ff,stroke:#2563eb,color:#152033
+    style core_pkg fill:#e8f0ff,stroke:#2563eb,color:#152033
+    style analytics_pkg fill:#e8f7ee,stroke:#16a34a,color:#152033
+    style utils_pkg fill:#f3e8ff,stroke:#9333ea,color:#152033
+    style kb fill:#fefce8,stroke:#ca8a04,color:#152033
+    style infra fill:#f8fafc,stroke:#94a3b8,color:#475569
+    </div>
+  </div>
+
+  <!-- ── LEGEND / COMPONENT REFERENCE ─────────────────────────── -->
+  <h2>Component Reference</h2>
+  <div class="legend-grid">
+
+    <div class="legend-item">
+      <span class="badge" style="background:#dbeafe;color:#1d4ed8;">Frontend</span>
+      <p><strong>static/index.html</strong><br>
+      Vanilla HTML/CSS/JS chat UI. Calls <code>POST /api/query</code> with the full message history, reads the <code>StreamingResponse</code> token-by-token, and renders Markdown via <em>marked.js</em>. Also loads sample queries from <code>GET /api/sample-queries</code>.</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#dbeafe;color:#1d4ed8;">API Layer</span>
+      <p><strong>app.py</strong><br>
+      FastAPI server on port 8000. Three routes: <code>/api/query</code> (streaming), <code>/api/sample-queries</code>, <code>/health</code>. Logs every conversation after the stream finishes.</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#ede9fe;color:#6d28d9;">Agent</span>
+      <p><strong>core/agent.py</strong><br>
+      Orchestrates the 3-phase pipeline. Handles all dispatch routing, parallel function execution via <code>asyncio.gather</code>, custom code generation with up to 2 self-heal retries, and streaming the final answer.</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#e0e7ff;color:#3730a3;">LLM Client</span>
+      <p><strong>core/bedrock.py</strong><br>
+      Thin wrapper over <code>boto3</code> Bedrock runtime. <code>bedrock_complete()</code> — synchronous (run in thread) for dispatch. <code>bedrock_stream()</code> — async generator over SSE events for the final answer.</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#e0e7ff;color:#3730a3;">Dispatcher</span>
+      <p><strong>core/dispatcher.py</strong><br>
+      Parses LLM JSON (<code>{calls:[...]}</code>), deduplicates calls, maps function names to implementations, invokes them with the pre-loaded DataFrame, and formats results as strings.</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#e0e7ff;color:#3730a3;">Prompts</span>
+      <p><strong>core/prompts.py</strong><br>
+      Four system prompts injected dynamically with live dimension values: <em>dispatch</em> (function routing), <em>interpreter</em> (business answer), <em>code_gen</em> (Python gen), <em>methodology</em> (proposal explanation).</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#dcfce7;color:#15803d;">Analytics</span>
+      <p><strong>analytics/function.py</strong><br>
+      9 pre-built analytics functions built on a generic <code>compare_metric()</code> helper: sales, spend, ROI, MROI analysis; incremental contribution; total impact; investment recommendations; top drivers; segment summary.</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#dcfce7;color:#15803d;">Data Layer</span>
+      <p><strong>analytics/data.py</strong><br>
+      Loads <code>ModelData.csv</code> once at startup into a global <code>df</code> shared by all analytics functions. Provides <code>dim_values()</code> to expose valid Segments and Channels to the prompt builder.</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#fef3c7;color:#b45309;">Code Executor</span>
+      <p><strong>utils/helpers.py</strong><br>
+      <code>run_code()</code> writes generated Python to a temp file and runs it in a subprocess (30-second timeout). <code>_ensure_header()</code> guarantees the mandatory <code>pandas/numpy</code> data-loading header is always present.</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#e2e8f0;color:#475569;">Logger</span>
+      <p><strong>utils/logger.py</strong><br>
+      Daily rotating log files (<code>TimedRotatingFileHandler</code>, 30-day retention). Two streams: <em>conversations.log</em> (Q&amp;A pairs) and <em>code_executions.log</em> (generated code + stdout/stderr).</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#e2e8f0;color:#475569;">Config</span>
+      <p><strong>config.py</strong><br>
+      Reads <code>.env</code> for AWS credentials and model ID. Centralises all path constants (<code>DATA_PATH</code>, <code>LOGS_DIR</code>, etc.) and runtime limits (<code>CODE_EXEC_TIMEOUT</code>, <code>MAX_OUTPUT_CHARS</code>).</p>
+    </div>
+
+    <div class="legend-item">
+      <span class="badge" style="background:#e2e8f0;color:#475569;">Schema</span>
+      <p><strong>schema.py</strong><br>
+      Auto-runs at startup. Reads CSV headers and infers column types to write <code>schema_config.json</code>, keeping schema metadata in sync whenever the underlying dataset changes.</p>
+    </div>
+
+  </div>
+
+  <!-- ── 3-PHASE BREAKDOWN ─────────────────────────────────────── -->
+  <h2>The 3-Phase Agent Pipeline</h2>
+  <div class="phases">
+    <div class="phase">
+      <div class="phase-num">Phase 1</div>
+      <h3>Dispatch</h3>
+      <ul>
+        <li>Non-streaming Bedrock call</li>
+        <li>Temperature = 0 (deterministic)</li>
+        <li>Returns JSON <code>{calls:[...]}</code></li>
+        <li>Supports multi-function in one call</li>
+        <li>Deduplicates identical calls</li>
+        <li>Validates against FUNCTION_MAP</li>
+      </ul>
+    </div>
+    <div class="arrow-sep">›</div>
+    <div class="phase">
+      <div class="phase-num">Phase 2</div>
+      <h3>Execution</h3>
+      <ul>
+        <li>All valid functions run concurrently</li>
+        <li><code>asyncio.gather()</code> parallelism</li>
+        <li>Each fn receives pre-loaded DataFrame</li>
+        <li>Results formatted as plain strings</li>
+        <li>Custom code → subprocess (sandboxed)</li>
+        <li>Self-healing: 2 retry attempts on error</li>
+      </ul>
+    </div>
+    <div class="arrow-sep">›</div>
+    <div class="phase">
+      <div class="phase-num">Phase 3</div>
+      <h3>Interpret</h3>
+      <ul>
+        <li>Streaming Bedrock call</li>
+        <li>Business-friendly plain-English answer</li>
+        <li>Uses instruction.txt as system prompt</li>
+        <li>Tokens streamed directly to UI</li>
+        <li>Conversation logged after stream ends</li>
+        <li>Markdown tables for comparisons</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── SPECIAL DISPATCH PATHS ────────────────────────────────── -->
+  <h2>Special Dispatch Routes</h2>
+  <div class="paths">
+    <div class="path-card">
+      <div class="path-tag" style="color:#0284c7;">conversational</div>
+      <p>Greetings, general MMM definitions, methodology questions. Skips analytics entirely — streams a direct answer using <code>interpreter_system()</code>.</p>
+    </div>
+    <div class="path-card">
+      <div class="path-tag" style="color:#d97706;">needs_clarification</div>
+      <p>Ambiguous questions where a parameter is missing or unclear. Returns a targeted clarification question without any LLM call — uses the <code>question</code> arg from dispatch.</p>
+    </div>
+    <div class="path-card">
+      <div class="path-tag" style="color:#dc2626;">out_of_context</div>
+      <p>Questions outside MMM scope (e.g. unrelated business topics). Streams a polite explanation of scope limits using <code>interpreter_system()</code>.</p>
+    </div>
+    <div class="path-card">
+      <div class="path-tag" style="color:#ca8a04;">custom_analysis</div>
+      <p>Novel calculations not covered by the 9 pre-built functions. <strong>Step 1:</strong> proposes approach and asks user to confirm. No code runs yet.</p>
+    </div>
+    <div class="path-card">
+      <div class="path-tag" style="color:#16a34a;">run_custom_analysis</div>
+      <p>User approved the methodology. Generates Python code, executes it in a subprocess, self-heals on errors (up to 2 retries), then streams the business interpretation.</p>
+    </div>
+    <div class="path-card">
+      <div class="path-tag" style="color:#64748b;">unknown / fallback</div>
+      <p>Function name not recognised. Falls back to <code>interpreter_system()</code> asking the user to rephrase in MMM terms.</p>
+    </div>
+  </div>
+
+  <p style="margin-top:48px;color:#64748b;font-size:0.75rem;text-align:center;">
+    MMMx Architecture Diagram — generated 2026-03-12
+  </p>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        background:       '#ffffff',
+        primaryColor:     '#eef4ff',
+        primaryTextColor: '#152033',
+        primaryBorderColor: '#2563eb',
+        lineColor:        '#2563eb',
+        secondaryColor:   '#e8f0ff',
+        tertiaryColor:    '#e8f7ee',
+        edgeLabelBackground: '#ffffff',
+        clusterBkg:       '#f8fafc',
+        titleColor:       '#1d4ed8',
+        clusterBorder:    '#cbd5e1',
+        fontFamily:       'Segoe UI, system-ui, sans-serif',
+      },
+      flowchart: { curve: 'basis', htmlLabels: true },
+      sequence: {
+        actorFontSize: 13,
+        messageFontSize: 12,
+        noteFontSize: 11,
+      },
+    });
+  </script>
+</body>
+</html>

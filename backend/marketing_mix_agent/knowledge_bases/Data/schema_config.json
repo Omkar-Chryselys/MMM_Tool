@@ -1,0 +1,34 @@
+{
+  "csv_path": "C:\\Users\\SatyamKumar\\Projects\\MMMx\\knowledge_bases\\Data\\ModelData.csv",
+  "all_columns": [
+    "Segments",
+    "Channels",
+    "Historical Spends",
+    "Historical Sales",
+    "Historical ROI",
+    "Historical MROI",
+    "Scenario Spend",
+    "Scenario Sales",
+    "Scenario ROI",
+    "Scenario MROI",
+    "Scenario Id",
+    "Model ID"
+  ],
+  "string_columns": [
+    "Segments",
+    "Channels"
+  ],
+  "numeric_columns": [
+    "Historical Spends",
+    "Historical Sales",
+    "Historical ROI",
+    "Historical MROI",
+    "Scenario Spend",
+    "Scenario Sales",
+    "Scenario ROI",
+    "Scenario MROI",
+    "Scenario Id",
+    "Model ID"
+  ],
+  "generated_at": "2026-03-12T15:40:32.334778"
+}

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# Jupyter
+*.ipynb_checkpoints/
+
+# Logs
+logs/
+
+# Archives
+*.zip
+
+# Office files
+*.xlsx
+
+# IDE
+.vscode/
+.idea/
+
+#temp folder
+temp/
+test.ipynb
+*.md
+
+*.logs
+*.claude

@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MMM Business Translator</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --border:    #2a2d3e;
+      --accent:    #6366f1;
+      --accent-lt: #818cf8;
+      --user-bg:   #1e3a5f;
+      --bot-bg:    #1e2130;
+      --text:      #e2e5f0;
+      --muted:     #8b8fa8;
+      --chip-bg:   #1e2130;
+      --chip-bdr:  #3b3f57;
+      --radius:    12px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 14px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .logo {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    header h1 { font-size: 1rem; font-weight: 600; }
+    header p  { font-size: 0.75rem; color: var(--muted); }
+    .model-badge {
+      margin-left: auto;
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* ── Sample queries ── */
+    #samples-bar {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .chip {
+      font-size: 0.72rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--chip-bdr);
+      background: var(--chip-bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent-lt); }
+
+    /* ── Messages ── */
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .msg {
+      display: flex;
+      gap: 12px;
+      max-width: 860px;
+    }
+    .msg.user  { align-self: flex-end; flex-direction: row-reverse; }
+    .msg.bot   { align-self: flex-start; }
+
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .msg.user .avatar { background: var(--accent); }
+    .msg.bot  .avatar { background: #2d3250; }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      line-height: 1.65;
+      font-size: 0.88rem;
+    }
+    .msg.user .bubble {
+      background: var(--user-bg);
+      border-top-right-radius: 3px;
+    }
+    .msg.bot  .bubble {
+      background: var(--bot-bg);
+      border-top-left-radius: 3px;
+    }
+
+    /* Markdown inside bubbles */
+    .bubble table {
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.82rem;
+      width: 100%;
+    }
+    .bubble th, .bubble td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+    .bubble th { background: #252840; color: var(--accent-lt); }
+    .bubble tr:nth-child(even) td { background: #1a1d2a; }
+    .bubble code {
+      background: #252840;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+    .bubble pre {
+      background: #252840;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+    .bubble pre code { background: none; padding: 0; }
+    .bubble h1, .bubble h2, .bubble h3 {
+      color: var(--accent-lt);
+      margin: 12px 0 6px;
+    }
+    .bubble p { margin: 6px 0; }
+    .bubble ul, .bubble ol { padding-left: 20px; margin: 6px 0; }
+    .bubble strong { color: #c7d2fe; }
+    .bubble hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+
+    /* Typing cursor */
+    .cursor::after { content: "▋"; animation: blink 0.9s step-start infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── Input bar ── */
+    #input-bar {
+      padding: 16px 20px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    #user-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      resize: none;
+      min-height: 44px;
+      max-height: 160px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    #user-input:focus { border-color: var(--accent); }
+    #user-input::placeholder { color: var(--muted); }
+
+    #send-btn {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+    }
+    #send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── Empty state ── */
+    #empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 40px;
+    }
+    #empty-state .icon { font-size: 48px; }
+    #empty-state h2 { font-size: 1.1rem; color: var(--text); }
+    #empty-state p  { font-size: 0.82rem; max-width: 400px; }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* -- Tab bar -- */
+    #tab-bar {
+      display: flex;
+      gap: 2px;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+    .tab-btn.active { color: var(--accent-lt); border-bottom-color: var(--accent); }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+
+    /* -- Logs panel -- */
+    #logs-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      flex-direction: column;
+      gap: 12px;
+      display: none;
+    }
+    .log-entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .log-entry-top { display: flex; align-items: flex-start; gap: 10px; }
+    .log-ts { font-size: 0.68rem; color: var(--muted); white-space: nowrap; padding-top: 2px; }
+    .log-question { font-size: 0.85rem; font-weight: 500; flex: 1; }
+    .log-badge {
+      font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .05em; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .log-badge.fn   { background: #1a2a1a; color: #86efac; }
+    .log-badge.code { background: #1e3a5f; color: #93c5fd; }
+    .log-badge.spec { background: #2a2a1a; color: #fde68a; }
+    .log-fns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fn-pill {
+      font-size: 0.68rem; padding: 3px 10px; border-radius: 999px;
+      background: var(--chip-bg); border: 1px solid var(--chip-bdr);
+      color: var(--accent-lt); font-family: ui-monospace, monospace;
+    }
+    .fn-pill em { color: var(--muted); font-style: normal; }
+    .log-lbl {
+      font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--muted); margin-bottom: 3px;
+    }
+    .log-pre {
+      background: #13151e; border: 1px solid var(--border); border-radius: 6px;
+      padding: 7px 10px; font-family: ui-monospace, monospace; font-size: 0.7rem;
+      color: #94a3b8; white-space: pre-wrap; word-break: break-word;
+      max-height: 110px; overflow-y: auto;
+    }
+    .log-answer {
+      font-size: 0.78rem; color: var(--muted); line-height: 1.55;
+      border-left: 2px solid var(--accent); padding-left: 10px;
+    }
+    .log-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 4px; flex-shrink: 0;
+    }
+    .log-toolbar small { font-size: 0.7rem; color: var(--muted); }
+    #refresh-btn {
+      font-size: 0.72rem; padding: 4px 12px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; font-family: inherit;
+    }
+    #refresh-btn:hover { border-color: var(--accent); color: var(--accent-lt); }
+    .logs-empty { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 48px 20px; }
+
+    .log-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+    .log-expand-btn {
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #13151e;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .log-expand-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-lt);
+    }
+
+    /* -- Log modal -- */
+    .log-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 14, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 18px;
+    }
+    .log-modal.open { display: flex; }
+    .log-modal-card {
+      width: min(960px, 100%);
+      max-height: 88dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .log-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .log-modal-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .log-modal-close {
+      font-size: 0.9rem;
+      line-height: 1;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #13151e;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .log-modal-close:hover {
+      border-color: var(--accent);
+      color: var(--accent-lt);
+    }
+    .log-modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .log-modal-pre {
+      background: #13151e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.73rem;
+      color: #c7d2fe;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📊</div>
+  <div>
+    <h1>MMM Business Translator</h1>
+    <p>Ask questions about your marketing mix model data</p>
+  </div>
+  <span class="model-badge" id="model-badge">Anthropic claude</span>
+</header>
+
+<div id="samples-bar">
+  <span style="font-size:0.72rem;color:var(--muted);align-self:center;flex-shrink:0;">Try:</span>
+  <!-- chips injected by JS -->
+</div>
+
+<div id="tab-bar">
+  <button class="tab-btn active" data-tab="chat">&#128172; Chat</button>
+  <button class="tab-btn" data-tab="logs">&#128203; Logs</button>
+</div>
+
+<div id="messages">
+  <div id="empty-state">
+    <div class="icon">🔍</div>
+    <h2>What would you like to know about your MMM data?</h2>
+    <p>Ask about ROI, channel performance, spend recommendations, or click a sample query above.</p>
+  </div>
+</div>
+<div id="logs-panel"></div>
+
+<div id="log-modal" class="log-modal" aria-hidden="true">
+  <div class="log-modal-card" role="dialog" aria-modal="true" aria-label="Expanded log entry">
+    <div class="log-modal-head">
+      <div id="log-modal-title" class="log-modal-title">Log details</div>
+      <button id="log-modal-close" class="log-modal-close" title="Close">&#10005;</button>
+    </div>
+    <div class="log-modal-body">
+      <pre id="log-modal-content" class="log-modal-pre"></pre>
+    </div>
+  </div>
+</div>
+
+<div id="input-bar">
+  <textarea id="user-input" rows="1" placeholder="Ask a business question…"></textarea>
+  <button id="send-btn" title="Send">&#9658;</button>
+</div>
+
+<script>
+  (async () => {
+    const messagesEl = document.getElementById('messages');
+    const inputEl    = document.getElementById('user-input');
+    const sendBtn    = document.getElementById('send-btn');
+    const samplesBar = document.getElementById('samples-bar');
+    const emptyState = document.getElementById('empty-state');
+    const logsEl     = document.getElementById('logs-panel');
+    const inputBar   = document.getElementById('input-bar');
+    const logModal   = document.getElementById('log-modal');
+    const logModalTitle = document.getElementById('log-modal-title');
+    const logModalContent = document.getElementById('log-modal-content');
+    const logModalClose = document.getElementById('log-modal-close');
+
+    // Conversation history (for multi-turn context)
+    const history = [];
+
+    // ── Load sample queries ────────────────────────────────────────────────
+    try {
+      const res = await fetch('/api/sample-queries');
+      const { queries } = await res.json();
+      queries.forEach(q => {
+        const chip = document.createElement('button');
+        chip.className = 'chip';
+        chip.textContent = q;
+        chip.title = q;
+        chip.addEventListener('click', () => sendMessage(q));
+        samplesBar.appendChild(chip);
+      });
+    } catch (_) { /* silently skip if endpoint fails */ }
+
+    // ── Append a message bubble ────────────────────────────────────────────
+    function appendMessage(role, text) {
+      if (emptyState) emptyState.remove();
+
+      const msg    = document.createElement('div');
+      msg.className = `msg ${role}`;
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = role === 'user' ? '👤' : '🤖';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      if (role === 'user') {
+        bubble.textContent = text;
+      } else {
+        bubble.innerHTML = marked.parse(text || '');
+      }
+
+      msg.append(avatar, bubble);
+      messagesEl.appendChild(msg);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return bubble;
+    }
+
+    // ── Stream a bot response ──────────────────────────────────────────────
+    async function streamBot(userText) {
+      history.push({ role: 'user', content: userText });
+
+      const bubble = appendMessage('bot', '');
+      bubble.classList.add('cursor');
+      let accumulated = '';
+
+      try {
+        const res = await fetch('/api/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history }),
+        });
+
+        if (!res.ok) {
+          const err = await res.text();
+          bubble.classList.remove('cursor');
+          bubble.innerHTML = `<span style="color:#f87171">Error: ${err}</span>`;
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          accumulated += decoder.decode(value, { stream: true });
+          bubble.innerHTML = marked.parse(accumulated);
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        bubble.classList.remove('cursor');
+        history.push({ role: 'assistant', content: accumulated });
+      } catch (err) {
+        bubble.classList.remove('cursor');
+        bubble.innerHTML = `<span style="color:#f87171">Connection error: ${err.message}</span>`;
+      }
+    }
+
+    // ── Send a message ─────────────────────────────────────────────────────
+    async function sendMessage(text) {
+      text = (text || inputEl.value).trim();
+      if (!text) return;
+
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      appendMessage('user', text);
+      await streamBot(text);
+
+      sendBtn.disabled = false;
+      inputEl.focus();
+    }
+
+    // ── Event listeners ────────────────────────────────────────────────────
+    sendBtn.addEventListener('click', () => sendMessage());
+
+    inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Auto-resize textarea
+    inputEl.addEventListener('input', () => {
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 160) + 'px';
+    });
+
+    // -- Tabs ------------------------------------------------------------------
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.tab === name));
+      if (name === 'logs') {
+        messagesEl.style.display = 'none';
+        inputBar.style.display   = 'none';
+        logsEl.style.display     = 'flex';
+        loadLogs();
+      } else {
+        messagesEl.style.display = '';
+        inputBar.style.display   = '';
+        logsEl.style.display     = 'none';
+      }
+    }
+    document.querySelectorAll('.tab-btn').forEach(b =>
+      b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // -- Logs fetch & render --------------------------------------------------
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function argsLabel(args) {
+      if (!args || !Object.keys(args).length) return '';
+      return ' · ' + Object.entries(args)
+        .map(([k, v]) => k + '=' + JSON.stringify(v)).join(', ');
+    }
+
+    function stringifyOrEmpty(v) {
+      if (v === undefined || v === null || v === '') return '(empty)';
+      return typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+    }
+
+    function expandLogEntry(entry) {
+      const parts = [];
+      parts.push('Timestamp: ' + (entry.ts || '(unknown)'));
+      parts.push('Type: ' + (entry.type || '(unknown)'));
+      parts.push('Question:\n' + stringifyOrEmpty(entry.question));
+
+      if (entry.functions && entry.functions.length) {
+        const fnLines = entry.functions.map((fn, idx) => {
+          return [
+            '[' + (idx + 1) + '] ' + (fn.name || '(unnamed)'),
+            'args: ' + stringifyOrEmpty(fn.args),
+            'result:\n' + stringifyOrEmpty(fn.result)
+          ].join('\n');
+        });
+        parts.push('Functions:\n' + fnLines.join('\n\n'));
+      }
+
+      if (entry.output !== undefined) {
+        parts.push('Code Output:\n' + stringifyOrEmpty(entry.output));
+      }
+      if (entry.error !== undefined) {
+        parts.push('Error:\n' + stringifyOrEmpty(entry.error));
+      }
+      if (entry.answer !== undefined) {
+        parts.push('LLM Response:\n' + stringifyOrEmpty(entry.answer));
+      }
+
+      parts.push('Raw JSON:\n' + JSON.stringify(entry, null, 2));
+
+      logModalTitle.textContent = (entry.type || 'log') + ' • ' + (entry.ts || '(no timestamp)');
+      logModalContent.textContent = parts.join('\n\n');
+      logModal.classList.add('open');
+      logModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLogModal() {
+      logModal.classList.remove('open');
+      logModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    logModalClose.addEventListener('click', closeLogModal);
+    logModal.addEventListener('click', e => {
+      if (e.target === logModal) closeLogModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && logModal.classList.contains('open')) closeLogModal();
+    });
+
+    function renderLogs(entries) {
+      logsEl.innerHTML = '';
+
+      const toolbar  = document.createElement('div');
+      toolbar.className = 'log-toolbar';
+      const countEl  = document.createElement('small');
+      countEl.textContent = entries.length + ' entr' + (entries.length === 1 ? 'y' : 'ies');
+      const refreshBtn = document.createElement('button');
+      refreshBtn.id = 'refresh-btn';
+      refreshBtn.textContent = 'Refresh';
+      refreshBtn.addEventListener('click', loadLogs);
+      toolbar.append(countEl, refreshBtn);
+      logsEl.appendChild(toolbar);
+
+      if (!entries.length) {
+        const empty = document.createElement('div');
+        empty.className = 'logs-empty';
+        empty.textContent = 'No logs yet — send a message first.';
+        logsEl.appendChild(empty);
+        return;
+      }
+
+      for (const e of entries) {
+        const badgeClass = e.type === 'function_call' ? 'fn'
+                         : e.type === 'custom_code'   ? 'code' : 'spec';
+        const badgeLabel = e.type === 'function_call' ? 'functions'
+                         : e.type === 'custom_code'   ? 'custom code'
+                         : e.type.replace(/_/g, ' ');
+
+        const card = document.createElement('div');
+        card.className = 'log-entry';
+
+        // Top row
+        const top = document.createElement('div');
+        top.className = 'log-entry-top';
+        const tsEl   = document.createElement('span'); tsEl.className   = 'log-ts';       tsEl.textContent   = e.ts;
+        const qEl    = document.createElement('span'); qEl.className    = 'log-question'; qEl.textContent    = e.question;
+        const badge  = document.createElement('span'); badge.className  = 'log-badge ' + badgeClass; badge.textContent  = badgeLabel;
+        top.append(tsEl, qEl, badge);
+        card.appendChild(top);
+
+        // Function pills + data result
+        if (e.functions && e.functions.length) {
+          const fnsDiv = document.createElement('div');
+          fnsDiv.className = 'log-fns';
+          for (const fn of e.functions) {
+            const pill = document.createElement('span');
+            pill.className = 'fn-pill';
+            pill.appendChild(document.createTextNode(fn.name));
+            const argStr = argsLabel(fn.args || {});
+            if (argStr) { const em = document.createElement('em'); em.textContent = argStr; pill.appendChild(em); }
+            fnsDiv.appendChild(pill);
+          }
+          card.appendChild(fnsDiv);
+          if (e.functions[0].result) {
+            const wrap = document.createElement('div');
+            const lbl  = document.createElement('div'); lbl.className = 'log-lbl'; lbl.textContent = 'Data result';
+            const pre  = document.createElement('div'); pre.className = 'log-pre'; pre.textContent = e.functions[0].result;
+            wrap.append(lbl, pre); card.appendChild(wrap);
+          }
+        }
+
+        // Custom code output
+        if (e.type === 'custom_code' && e.output) {
+          const wrap = document.createElement('div');
+          const lbl  = document.createElement('div'); lbl.className = 'log-lbl'; lbl.textContent = e.error ? 'Output (errors present)' : 'Code output';
+          const pre  = document.createElement('div'); pre.className = 'log-pre'; pre.textContent = e.output;
+          wrap.append(lbl, pre); card.appendChild(wrap);
+        }
+
+        // LLM answer preview
+        if (e.answer) {
+          const wrap = document.createElement('div');
+          const lbl  = document.createElement('div'); lbl.className = 'log-lbl'; lbl.textContent = 'LLM response';
+          const ans  = document.createElement('div'); ans.className = 'log-answer';
+          ans.textContent = e.answer.slice(0, 300) + (e.answer.length > 300 ? '...' : '');
+          wrap.append(lbl, ans); card.appendChild(wrap);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'log-actions';
+        const expandBtn = document.createElement('button');
+        expandBtn.className = 'log-expand-btn';
+        expandBtn.textContent = 'Expand';
+        expandBtn.title = 'Open full log in a scrollable popup';
+        expandBtn.addEventListener('click', () => expandLogEntry(e));
+        actions.appendChild(expandBtn);
+        card.appendChild(actions);
+
+        logsEl.appendChild(card);
+      }
+    }
+
+    async function loadLogs() {
+      logsEl.innerHTML = '<div class="logs-empty">Loading...</div>';
+      try {
+        const res = await fetch('/api/logs');
+        const { entries } = await res.json();
+        renderLogs(entries);
+      } catch (err) {
+        logsEl.innerHTML = '<div class="logs-empty">Failed to load logs: ' + esc(err.message) + '</div>';
+      }
+    }
+
+    inputEl.focus();
+  })();
+</script>
+</body>
+</html>

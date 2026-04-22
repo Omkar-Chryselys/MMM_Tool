@@ -1,0 +1,165 @@
+{
+  "generated_at": "2026-04-22T12:13:59.992537",
+  "data_source": "C:\\Users\\OmkarPawar\\Desktop\\M_Tool\\backend\\marketing_mix_agent\\knowledge_bases\\Data\\ModelData.csv",
+  "row_count": 33,
+  "columns": {
+    "Segments": {
+      "data_type": "str",
+      "non_null_count": 33,
+      "null_count": 0
+    },
+    "Channels": {
+      "data_type": "str",
+      "non_null_count": 33,
+      "null_count": 0
+    },
+    "Historical Spends": {
+      "data_type": "float64",
+      "non_null_count": 33,
+      "null_count": 0
+    },
+    "Historical Sales": {
+      "data_type": "float64",
+      "non_null_count": 33,
+      "null_count": 0
+    },
+    "Historical ROI": {
+      "data_type": "float64",
+      "non_null_count": 30,
+      "null_count": 3
+    },
+    "Historical MROI": {
+      "data_type": "float64",
+      "non_null_count": 30,
+      "null_count": 3
+    },
+    "Scenario Spends": {
+      "data_type": "float64",
+      "non_null_count": 33,
+      "null_count": 0
+    },
+    "Scenario Sales": {
+      "data_type": "float64",
+      "non_null_count": 33,
+      "null_count": 0
+    },
+    "Scenario ROI": {
+      "data_type": "float64",
+      "non_null_count": 29,
+      "null_count": 4
+    },
+    "Scenario MROI": {
+      "data_type": "float64",
+      "non_null_count": 30,
+      "null_count": 3
+    },
+    "Abs Impact": {
+      "data_type": "float64",
+      "non_null_count": 33,
+      "null_count": 0
+    },
+    "Impact %": {
+      "data_type": "float64",
+      "non_null_count": 33,
+      "null_count": 0
+    },
+    "Scenario Id": {
+      "data_type": "float64",
+      "non_null_count": 33,
+      "null_count": 0
+    },
+    "Model ID": {
+      "data_type": "float64",
+      "non_null_count": 33,
+      "null_count": 0
+    }
+  },
+  "categorical_values": {},
+  "numeric_statistics": {
+    "Historical Spends": {
+      "min": 0.0,
+      "max": 474410.0,
+      "mean": 72617.0303030303,
+      "median": 29697.0,
+      "std": 104618.78352215391
+    },
+    "Historical Sales": {
+      "min": -542664.0,
+      "max": 802366.0,
+      "mean": 138493.9090909091,
+      "median": 12014.0,
+      "std": 269712.3464207242
+    },
+    "Historical ROI": {
+      "min": -0.6423034982679893,
+      "max": 77.1901335457543,
+      "mean": 5.869921480295713,
+      "median": 1.0762941652517202,
+      "std": 15.713917429915284
+    },
+    "Historical MROI": {
+      "min": -0.2943005244713642,
+      "max": 5.184129766659343,
+      "mean": 0.9885101490037214,
+      "median": 0.28209520229925755,
+      "std": 1.5818748229071247
+    },
+    "Scenario Spends": {
+      "min": 0.0,
+      "max": 590006.0,
+      "mean": 78432.45454545454,
+      "median": 0.0,
+      "std": 135296.4884032682
+    },
+    "Scenario Sales": {
+      "min": -542664.0,
+      "max": 3065178.0,
+      "mean": 511549.6666666667,
+      "median": 0.0,
+      "std": 823108.1984869406
+    },
+    "Scenario ROI": {
+      "min": -1.0406735237386946,
+      "max": 247.50823431299943,
+      "mean": 17.21377800911999,
+      "median": 2.6116253991124543,
+      "std": 51.372715043319936
+    },
+    "Scenario MROI": {
+      "min": -1.1936162452499743,
+      "max": 0.835411007102957,
+      "mean": 0.373399709055265,
+      "median": 0.7690907874685092,
+      "std": 0.5366165532985465
+    },
+    "Abs Impact": {
+      "min": -12585.921783306396,
+      "max": 2377151.7307221787,
+      "mean": 373055.8007571527,
+      "median": 9110.43281943316,
+      "std": 626575.0782196943
+    },
+    "Impact %": {
+      "min": -100.0,
+      "max": 1293.066506011819,
+      "mean": 119.3507392935945,
+      "median": 0.0,
+      "std": 354.0796545108799
+    },
+    "Scenario Id": {
+      "min": 1.0,
+      "max": 1.0,
+      "mean": 1.0,
+      "median": 1.0,
+      "std": 0.0
+    },
+    "Model ID": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "median": 0.0,
+      "std": 0.0
+    }
+  },
+  "dimensions": {}
+}
